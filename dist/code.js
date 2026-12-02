@@ -1,237 +1,168 @@
 "use strict";
-// スタイル名のマッピング
-const lightSchemeMapping = {
-    primary: 'M3/sys/light/primary',
-    surfaceTint: 'M3/sys/light/surface-tint',
-    onPrimary: 'M3/sys/light/on-primary',
-    primaryContainer: 'M3/sys/light/primary-container',
-    onPrimaryContainer: 'M3/sys/light/on-primary-container',
-    secondary: 'M3/sys/light/secondary',
-    onSecondary: 'M3/sys/light/on-secondary',
-    secondaryContainer: 'M3/sys/light/secondary-container',
-    onSecondaryContainer: 'M3/sys/light/on-secondary-container',
-    tertiary: 'M3/sys/light/tertiary',
-    onTertiary: 'M3/sys/light/on-tertiary',
-    tertiaryContainer: 'M3/sys/light/tertiary-container',
-    onTertiaryContainer: 'M3/sys/light/on-tertiary-container',
-    error: 'M3/sys/light/error',
-    onError: 'M3/sys/light/on-error',
-    errorContainer: 'M3/sys/light/error-container',
-    onErrorContainer: 'M3/sys/light/on-error-container',
-    background: 'M3/sys/light/background',
-    onBackground: 'M3/sys/light/on-background',
-    surface: 'M3/sys/light/surface',
-    onSurface: 'M3/sys/light/on-surface',
-    surfaceVariant: 'M3/sys/light/surface-variant',
-    onSurfaceVariant: 'M3/sys/light/on-surface-variant',
-    outline: 'M3/sys/light/outline',
-    outlineVariant: 'M3/sys/light/outline-variant',
-    shadow: 'M3/sys/light/shadow',
-    scrim: 'M3/sys/light/scrim',
-    inverseSurface: 'M3/sys/light/inverse-surface',
-    inverseOnSurface: 'M3/sys/light/inverse-on-surface',
-    inversePrimary: 'M3/sys/light/inverse-primary',
-    primaryFixed: 'M3/sys/light/primary-fixed',
-    onPrimaryFixed: 'M3/sys/light/on-primary-fixed',
-    primaryFixedDim: 'M3/sys/light/primary-fixed-dim',
-    onPrimaryFixedVariant: 'M3/sys/light/on-primary-fixed-variant',
-    secondaryFixed: 'M3/sys/light/secondary-fixed',
-    onSecondaryFixed: 'M3/sys/light/on-secondary-fixed',
-    secondaryFixedDim: 'M3/sys/light/secondary-fixed-dim',
-    onSecondaryFixedVariant: 'M3/sys/light/on-secondary-fixed-variant',
-    tertiaryFixed: 'M3/sys/light/tertiary-fixed',
-    onTertiaryFixed: 'M3/sys/light/on-tertiary-fixed',
-    tertiaryFixedDim: 'M3/sys/light/tertiary-fixed-dim',
-    onTertiaryFixedVariant: 'M3/sys/light/on-tertiary-fixed-variant',
-    surfaceDim: 'M3/sys/light/surface-dim',
-    surfaceBright: 'M3/sys/light/surface-bright',
-    surfaceContainerLowest: 'M3/sys/light/surface-container-lowest',
-    surfaceContainerLow: 'M3/sys/light/surface-container-low',
-    surfaceContainer: 'M3/sys/light/surface-container',
-    surfaceContainerHigh: 'M3/sys/light/surface-container-high',
-    surfaceContainerHighest: 'M3/sys/light/surface-container-highest'
-};
-// Dartコード用のスタイルマッピング
-const dartStyleMapping = {
-    'primary': 'primary',
-    'on-primary': 'onPrimary',
-    'primary-container': 'primaryContainer',
-    'on-primary-container': 'onPrimaryContainer',
-    'secondary': 'secondary',
-    'on-secondary': 'onSecondary',
-    'secondary-container': 'secondaryContainer',
-    'on-secondary-container': 'onSecondaryContainer',
-    'tertiary': 'tertiary',
-    'on-tertiary': 'onTertiary',
-    'tertiary-container': 'tertiaryContainer',
-    'on-tertiary-container': 'onTertiaryContainer',
-    'error': 'error',
-    'on-error': 'onError',
-    'error-container': 'errorContainer',
-    'on-error-container': 'onErrorContainer',
-    'background': 'background',
-    'on-background': 'onBackground',
-    'surface': 'surface',
-    'on-surface': 'onSurface',
-    'surface-variant': 'surfaceVariant',
-    'on-surface-variant': 'onSurfaceVariant',
-    'outline': 'outline',
-    'outline-variant': 'outlineVariant',
-    'shadow': 'shadow',
-    'scrim': 'scrim',
-    'inverse-surface': 'inverseSurface',
-    'inverse-on-surface': 'onInverseSurface',
-    'inverse-primary': 'inversePrimary',
-    'surface-tint': 'surfaceTint',
-    'primary-fixed': 'primaryFixed',
-    'on-primary-fixed': 'onPrimaryFixed',
-    'primary-fixed-dim': 'primaryFixedDim',
-    'on-primary-fixed-variant': 'onPrimaryFixedVariant',
-    'secondary-fixed': 'secondaryFixed',
-    'on-secondary-fixed': 'onSecondaryFixed',
-    'secondary-fixed-dim': 'secondaryFixedDim',
-    'on-secondary-fixed-variant': 'onSecondaryFixedVariant',
-    'tertiary-fixed': 'tertiaryFixed',
-    'on-tertiary-fixed': 'onTertiaryFixed',
-    'tertiary-fixed-dim': 'tertiaryFixedDim',
-    'on-tertiary-fixed-variant': 'onTertiaryFixedVariant',
-    'surface-dim': 'surfaceDim',
-    'surface-bright': 'surfaceBright',
-    'surface-container-lowest': 'surfaceContainerLowest',
-    'surface-container-low': 'surfaceContainerLow',
-    'surface-container': 'surfaceContainer',
-    'surface-container-high': 'surfaceContainerHigh',
-    'surface-container-highest': 'surfaceContainerHighest'
-};
-// RGBをJSONのHex値に変換
-function rgbToHexJson(r, g, b) {
-    const toHex = (n) => {
-        const hex = Math.round(n * 255).toString(16);
-        return hex.length === 1 ? '0' + hex : hex;
-    };
-    return '#' + toHex(r) + toHex(g) + toHex(b);
+// Color Style Exporter
+// Figma の M3/sys/light/ カラースタイルを JSON または Flutter (Dart) の ColorScheme として書き出す。
+const STYLE_PREFIX = 'M3/sys/light/';
+const COLOR_TOKENS = [
+    { token: 'primary', json: 'primary', dart: 'primary' },
+    { token: 'surface-tint', json: 'surfaceTint', dart: 'surfaceTint' },
+    { token: 'on-primary', json: 'onPrimary', dart: 'onPrimary' },
+    { token: 'primary-container', json: 'primaryContainer', dart: 'primaryContainer' },
+    { token: 'on-primary-container', json: 'onPrimaryContainer', dart: 'onPrimaryContainer' },
+    { token: 'secondary', json: 'secondary', dart: 'secondary' },
+    { token: 'on-secondary', json: 'onSecondary', dart: 'onSecondary' },
+    { token: 'secondary-container', json: 'secondaryContainer', dart: 'secondaryContainer' },
+    { token: 'on-secondary-container', json: 'onSecondaryContainer', dart: 'onSecondaryContainer' },
+    { token: 'tertiary', json: 'tertiary', dart: 'tertiary' },
+    { token: 'on-tertiary', json: 'onTertiary', dart: 'onTertiary' },
+    { token: 'tertiary-container', json: 'tertiaryContainer', dart: 'tertiaryContainer' },
+    { token: 'on-tertiary-container', json: 'onTertiaryContainer', dart: 'onTertiaryContainer' },
+    { token: 'error', json: 'error', dart: 'error' },
+    { token: 'on-error', json: 'onError', dart: 'onError' },
+    { token: 'error-container', json: 'errorContainer', dart: 'errorContainer' },
+    { token: 'on-error-container', json: 'onErrorContainer', dart: 'onErrorContainer' },
+    // background / onBackground / surfaceVariant は Flutter 3.18 以降で非推奨のため Dart には出さない
+    // （Flutter 側では surface / onSurface / surfaceContainerHighest を使う）
+    { token: 'background', json: 'background', dart: null },
+    { token: 'on-background', json: 'onBackground', dart: null },
+    { token: 'surface', json: 'surface', dart: 'surface' },
+    { token: 'on-surface', json: 'onSurface', dart: 'onSurface' },
+    { token: 'surface-variant', json: 'surfaceVariant', dart: null },
+    { token: 'on-surface-variant', json: 'onSurfaceVariant', dart: 'onSurfaceVariant' },
+    { token: 'outline', json: 'outline', dart: 'outline' },
+    { token: 'outline-variant', json: 'outlineVariant', dart: 'outlineVariant' },
+    { token: 'shadow', json: 'shadow', dart: 'shadow' },
+    { token: 'scrim', json: 'scrim', dart: 'scrim' },
+    { token: 'inverse-surface', json: 'inverseSurface', dart: 'inverseSurface' },
+    { token: 'inverse-on-surface', json: 'inverseOnSurface', dart: 'onInverseSurface' },
+    { token: 'inverse-primary', json: 'inversePrimary', dart: 'inversePrimary' },
+    { token: 'primary-fixed', json: 'primaryFixed', dart: 'primaryFixed' },
+    { token: 'on-primary-fixed', json: 'onPrimaryFixed', dart: 'onPrimaryFixed' },
+    { token: 'primary-fixed-dim', json: 'primaryFixedDim', dart: 'primaryFixedDim' },
+    { token: 'on-primary-fixed-variant', json: 'onPrimaryFixedVariant', dart: 'onPrimaryFixedVariant' },
+    { token: 'secondary-fixed', json: 'secondaryFixed', dart: 'secondaryFixed' },
+    { token: 'on-secondary-fixed', json: 'onSecondaryFixed', dart: 'onSecondaryFixed' },
+    { token: 'secondary-fixed-dim', json: 'secondaryFixedDim', dart: 'secondaryFixedDim' },
+    { token: 'on-secondary-fixed-variant', json: 'onSecondaryFixedVariant', dart: 'onSecondaryFixedVariant' },
+    { token: 'tertiary-fixed', json: 'tertiaryFixed', dart: 'tertiaryFixed' },
+    { token: 'on-tertiary-fixed', json: 'onTertiaryFixed', dart: 'onTertiaryFixed' },
+    { token: 'tertiary-fixed-dim', json: 'tertiaryFixedDim', dart: 'tertiaryFixedDim' },
+    { token: 'on-tertiary-fixed-variant', json: 'onTertiaryFixedVariant', dart: 'onTertiaryFixedVariant' },
+    { token: 'surface-dim', json: 'surfaceDim', dart: 'surfaceDim' },
+    { token: 'surface-bright', json: 'surfaceBright', dart: 'surfaceBright' },
+    { token: 'surface-container-lowest', json: 'surfaceContainerLowest', dart: 'surfaceContainerLowest' },
+    { token: 'surface-container-low', json: 'surfaceContainerLow', dart: 'surfaceContainerLow' },
+    { token: 'surface-container', json: 'surfaceContainer', dart: 'surfaceContainer' },
+    { token: 'surface-container-high', json: 'surfaceContainerHigh', dart: 'surfaceContainerHigh' },
+    { token: 'surface-container-highest', json: 'surfaceContainerHighest', dart: 'surfaceContainerHighest' }
+];
+// Dart の ColorScheme では surfaceTint を inversePrimary の直後に置く（従来の出力順を維持）
+const DART_TOKEN_ORDER = (() => {
+    const list = COLOR_TOKENS.filter(t => t.dart !== null && t.token !== 'surface-tint');
+    const tint = COLOR_TOKENS.find(t => t.token === 'surface-tint');
+    const idx = list.findIndex(t => t.token === 'inverse-primary');
+    list.splice(idx + 1, 0, tint);
+    return list;
+})();
+// 0〜1 の値を 2桁の16進数に（0〜255 にクランプ）
+function toHex2(n) {
+    const v = Math.min(255, Math.max(0, Math.round(n * 255)));
+    const hex = v.toString(16);
+    return hex.length === 1 ? '0' + hex : hex;
 }
-// RGBをDartのColor値に変換
-function rgbToHexDart(r, g, b) {
-    const toHex = (n) => {
-        const hex = Math.round(n * 255).toString(16);
-        return hex.length === 1 ? "0" + hex : hex;
-    };
-    return `0xFF${toHex(r)}${toHex(g)}${toHex(b)}`;
+// JSON 用: #rrggbb（半透明のときだけ #rrggbbaa）
+function toJsonHex(c) {
+    const base = '#' + toHex2(c.r) + toHex2(c.g) + toHex2(c.b);
+    return c.a < 1 ? base + toHex2(c.a) : base;
 }
-// カラー値の取得
-function getColorByStyleName(styles, targetName, isDart = false) {
-    var _a;
-    const style = styles.find(s => s.name === targetName);
-    if (style && ((_a = style.paints[0]) === null || _a === void 0 ? void 0 : _a.type) === 'SOLID') {
-        const paint = style.paints[0];
-        return isDart ?
-            rgbToHexDart(paint.color.r, paint.color.g, paint.color.b) :
-            rgbToHexJson(paint.color.r, paint.color.g, paint.color.b);
+// Dart 用: 0xAARRGGBB
+function toDartHex(c) {
+    const alpha = c.a < 1 ? toHex2(c.a).toUpperCase() : 'FF';
+    return `0x${alpha}${toHex2(c.r)}${toHex2(c.g)}${toHex2(c.b)}`;
+}
+// スタイルから色を取り出す。問題があれば warnings に追加する（黙って黒を出さない）
+function resolveColor(byName, token, warnings) {
+    const name = STYLE_PREFIX + token;
+    const style = byName.get(name);
+    const fallback = { r: 0, g: 0, b: 0, a: 1, found: false };
+    if (!style) {
+        warnings.push(`見つかりません: ${name}（黒で出力）`);
+        return fallback;
     }
-    return isDart ? '0xFF000000' : '#000000';
+    const paints = style.paints;
+    if (!paints || paints.length === 0) {
+        warnings.push(`塗りがありません: ${name}（黒で出力）`);
+        return fallback;
+    }
+    const paint = paints[0];
+    if (paint.type !== 'SOLID') {
+        warnings.push(`単色ではありません（${paint.type}）: ${name}（黒で出力）`);
+        return fallback;
+    }
+    if (paints.length > 1) {
+        warnings.push(`塗りが${paints.length}枚あります: ${name}（1枚目の色だけを出力）`);
+    }
+    if (paint.visible === false) {
+        warnings.push(`塗りが非表示です: ${name}`);
+    }
+    const solid = paint;
+    const a = solid.opacity === undefined ? 1 : solid.opacity;
+    if (a < 1) {
+        warnings.push(`半透明です（${Math.round(a * 100)}%）: ${name}（アルファ付きで出力）`);
+    }
+    return { r: solid.color.r, g: solid.color.g, b: solid.color.b, a, found: true };
+}
+function generateJson(byName, warnings) {
+    const colorScheme = { brightness: 'light' };
+    for (const t of COLOR_TOKENS) {
+        colorScheme[t.json] = toJsonHex(resolveColor(byName, t.token, warnings));
+    }
+    return JSON.stringify(colorScheme, null, 2);
+}
+function generateDart(byName, warnings) {
+    const lines = DART_TOKEN_ORDER.map(t => {
+        const color = toDartHex(resolveColor(byName, t.token, warnings));
+        return `  ${t.dart}: Color(${color})`;
+    });
+    let dartCode = '';
+    if (warnings.length > 0) {
+        dartCode += warnings.map(w => `// WARNING: ${w}`).join('\n') + '\n';
+    }
+    dartCode += `import 'package:flutter/material.dart';\n\n`;
+    dartCode += `const lightColorScheme = ColorScheme(\n`;
+    dartCode += `  brightness: Brightness.light,\n`;
+    dartCode += lines.join(',\n') + '\n';
+    dartCode += `);\n`;
+    return dartCode;
+}
+function errorMessage(e) {
+    if (e instanceof Error)
+        return e.message;
+    return typeof e === 'string' ? e : '不明なエラーが発生しました';
 }
 figma.showUI(__html__, { width: 500, height: 600 });
 figma.ui.onmessage = async (msg) => {
-    console.log('Message received:', msg.type);
-    const localStyles = figma.getLocalPaintStyles();
-    if (msg.type === 'generate-json') {
-        try {
-            const colorScheme = {
-                brightness: "light",
-                primary: getColorByStyleName(localStyles, 'M3/sys/light/primary'),
-                surfaceTint: getColorByStyleName(localStyles, 'M3/sys/light/surface-tint'),
-                onPrimary: getColorByStyleName(localStyles, 'M3/sys/light/on-primary'),
-                primaryContainer: getColorByStyleName(localStyles, 'M3/sys/light/primary-container'),
-                onPrimaryContainer: getColorByStyleName(localStyles, 'M3/sys/light/on-primary-container'),
-                secondary: getColorByStyleName(localStyles, 'M3/sys/light/secondary'),
-                onSecondary: getColorByStyleName(localStyles, 'M3/sys/light/on-secondary'),
-                secondaryContainer: getColorByStyleName(localStyles, 'M3/sys/light/secondary-container'),
-                onSecondaryContainer: getColorByStyleName(localStyles, 'M3/sys/light/on-secondary-container'),
-                tertiary: getColorByStyleName(localStyles, 'M3/sys/light/tertiary'),
-                onTertiary: getColorByStyleName(localStyles, 'M3/sys/light/on-tertiary'),
-                tertiaryContainer: getColorByStyleName(localStyles, 'M3/sys/light/tertiary-container'),
-                onTertiaryContainer: getColorByStyleName(localStyles, 'M3/sys/light/on-tertiary-container'),
-                error: getColorByStyleName(localStyles, 'M3/sys/light/error'),
-                onError: getColorByStyleName(localStyles, 'M3/sys/light/on-error'),
-                errorContainer: getColorByStyleName(localStyles, 'M3/sys/light/error-container'),
-                onErrorContainer: getColorByStyleName(localStyles, 'M3/sys/light/on-error-container'),
-                background: getColorByStyleName(localStyles, 'M3/sys/light/background'),
-                onBackground: getColorByStyleName(localStyles, 'M3/sys/light/on-background'),
-                surface: getColorByStyleName(localStyles, 'M3/sys/light/surface'),
-                onSurface: getColorByStyleName(localStyles, 'M3/sys/light/on-surface'),
-                surfaceVariant: getColorByStyleName(localStyles, 'M3/sys/light/surface-variant'),
-                onSurfaceVariant: getColorByStyleName(localStyles, 'M3/sys/light/on-surface-variant'),
-                outline: getColorByStyleName(localStyles, 'M3/sys/light/outline'),
-                outlineVariant: getColorByStyleName(localStyles, 'M3/sys/light/outline-variant'),
-                shadow: getColorByStyleName(localStyles, 'M3/sys/light/shadow'),
-                scrim: getColorByStyleName(localStyles, 'M3/sys/light/scrim'),
-                inverseSurface: getColorByStyleName(localStyles, 'M3/sys/light/inverse-surface'),
-                inverseOnSurface: getColorByStyleName(localStyles, 'M3/sys/light/inverse-on-surface'),
-                inversePrimary: getColorByStyleName(localStyles, 'M3/sys/light/inverse-primary'),
-                primaryFixed: getColorByStyleName(localStyles, 'M3/sys/light/primary-fixed'),
-                onPrimaryFixed: getColorByStyleName(localStyles, 'M3/sys/light/on-primary-fixed'),
-                primaryFixedDim: getColorByStyleName(localStyles, 'M3/sys/light/primary-fixed-dim'),
-                onPrimaryFixedVariant: getColorByStyleName(localStyles, 'M3/sys/light/on-primary-fixed-variant'),
-                secondaryFixed: getColorByStyleName(localStyles, 'M3/sys/light/secondary-fixed'),
-                onSecondaryFixed: getColorByStyleName(localStyles, 'M3/sys/light/on-secondary-fixed'),
-                secondaryFixedDim: getColorByStyleName(localStyles, 'M3/sys/light/secondary-fixed-dim'),
-                onSecondaryFixedVariant: getColorByStyleName(localStyles, 'M3/sys/light/on-secondary-fixed-variant'),
-                tertiaryFixed: getColorByStyleName(localStyles, 'M3/sys/light/tertiary-fixed'),
-                onTertiaryFixed: getColorByStyleName(localStyles, 'M3/sys/light/on-tertiary-fixed'),
-                tertiaryFixedDim: getColorByStyleName(localStyles, 'M3/sys/light/tertiary-fixed-dim'),
-                onTertiaryFixedVariant: getColorByStyleName(localStyles, 'M3/sys/light/on-tertiary-fixed-variant'),
-                surfaceDim: getColorByStyleName(localStyles, 'M3/sys/light/surface-dim'),
-                surfaceBright: getColorByStyleName(localStyles, 'M3/sys/light/surface-bright'),
-                surfaceContainerLowest: getColorByStyleName(localStyles, 'M3/sys/light/surface-container-lowest'),
-                surfaceContainerLow: getColorByStyleName(localStyles, 'M3/sys/light/surface-container-low'),
-                surfaceContainer: getColorByStyleName(localStyles, 'M3/sys/light/surface-container'),
-                surfaceContainerHigh: getColorByStyleName(localStyles, 'M3/sys/light/surface-container-high'),
-                surfaceContainerHighest: getColorByStyleName(localStyles, 'M3/sys/light/surface-container-highest')
-            };
-            figma.ui.postMessage({
-                type: 'response',
-                data: JSON.stringify(colorScheme, null, 2)
-            });
+    const kind = msg && msg.type === 'generate-dart' ? 'Dart' : 'JSON';
+    try {
+        if (!msg || (msg.type !== 'generate-json' && msg.type !== 'generate-dart')) {
+            throw new Error(`不明なメッセージです: ${msg && msg.type}`);
         }
-        catch (error) { // エラーの型を指定
-            console.error('Error generating JSON:', error);
-            figma.ui.postMessage({
-                type: 'response',
-                data: `// Error generating JSON: ${(error === null || error === void 0 ? void 0 : error.message) || 'An unknown error occurred'}`
-            });
+        const styles = await figma.getLocalPaintStylesAsync();
+        const byName = new Map(styles.map(s => [s.name, s]));
+        const warnings = [];
+        const data = msg.type === 'generate-json'
+            ? generateJson(byName, warnings)
+            : generateDart(byName, warnings);
+        // 同じスタイルの警告が重複しないように
+        const uniqueWarnings = Array.from(new Set(warnings));
+        figma.ui.postMessage({ type: 'response', data, warnings: uniqueWarnings });
+        if (uniqueWarnings.length > 0) {
+            figma.notify(`${kind}を出力しました（警告 ${uniqueWarnings.length}件。内容はプラグイン画面を確認してください）`, { error: true });
         }
     }
-    else if (msg.type === 'generate-dart') {
-        const m3Styles = localStyles.filter(style => style.name.startsWith('M3/sys/light/'));
-        let dartCode = `import 'package:flutter/material.dart';\n\n`;
-        dartCode += `const lightColorScheme = ColorScheme(\n`;
-        dartCode += `  brightness: Brightness.light,\n`;
-        const colorMap = new Map();
-        // スタイルの処理
-        m3Styles.forEach(style => {
-            var _a;
-            if (((_a = style.paints[0]) === null || _a === void 0 ? void 0 : _a.type) === 'SOLID') {
-                const paint = style.paints[0];
-                const styleName = style.name.replace('M3/sys/light/', '');
-                const dartName = dartStyleMapping[styleName];
-                if (dartName) {
-                    const color = rgbToHexDart(paint.color.r, paint.color.g, paint.color.b);
-                    colorMap.set(dartName, color);
-                    console.log(`Mapped ${styleName} -> ${dartName}: ${color}`);
-                }
-            }
-        });
-        // ColorSchemeのプロパティを順番に出力
-        Object.values(dartStyleMapping).forEach((prop, index, array) => {
-            const color = colorMap.get(prop) || '0xFF000000';
-            dartCode += `  ${prop}: Color(${color})`;
-            dartCode += index < array.length - 1 ? ',\n' : '\n';
-        });
-        dartCode += `);\n`;
-        figma.ui.postMessage({
-            type: 'response',
-            data: dartCode
-        });
+    catch (e) {
+        const message = errorMessage(e);
+        console.error(`Error generating ${kind}:`, e);
+        figma.ui.postMessage({ type: 'error', message });
+        figma.notify(`${kind}の出力に失敗しました: ${message}`, { error: true });
     }
 };

@@ -73,6 +73,17 @@
       min-height: 1.2em;
     }
 
+    .warnings {
+      margin: 0;
+      padding: 8px 8px 8px 24px;
+      font-size: 12px;
+      color: #B25E00;
+      background-color: #FFF6E5;
+      border-radius: 6px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
     .success {
       color: #00A67E;
     }
@@ -91,21 +102,34 @@
     <textarea id="output" readonly placeholder="生成されたコードはここに表示されます"></textarea>
     <button id="copy-button">クリップボードにコピー</button>
     <div id="status" class="status"></div>
+    <ul id="warnings" class="warnings" hidden></ul>
   </div>
 
   <script>
-    console.log('UI Script loaded');
-    
     const jsonBtn = document.getElementById('generate-json');
     const dartBtn = document.getElementById('generate-dart');
     const copyBtn = document.getElementById('copy-button');
     const output = document.getElementById('output');
     const status = document.getElementById('status');
+    const warningList = document.getElementById('warnings');
+
+    function showWarnings(warnings) {
+      warningList.innerHTML = '';
+      warnings.forEach(w => {
+        const li = document.createElement('li');
+        li.textContent = w;
+        warningList.appendChild(li);
+      });
+      warningList.hidden = warnings.length === 0;
+    }
     
-    function showStatus(message, isError = false) {
+    let statusTimer = null;
+    function showStatus(message, isError = false, sticky = false) {
       status.textContent = message;
       status.className = `status ${isError ? 'error' : 'success'}`;
-      setTimeout(() => {
+      clearTimeout(statusTimer);
+      if (sticky) return;
+      statusTimer = setTimeout(() => {
         status.textContent = '';
         status.className = 'status';
       }, 3000);
@@ -129,12 +153,12 @@
       copyBtn.disabled = isGenerating;
       if (isGenerating) {
         output.value = 'Generating code...';
+        showWarnings([]);
       }
     }
     
     // JSONコード生成
     jsonBtn.addEventListener('click', () => {
-      console.log('JSON button clicked');
       setGenerating(true);
       parent.postMessage({
         pluginMessage: { type: 'generate-json' }
@@ -143,7 +167,6 @@
 
     // Dartコード生成
     dartBtn.addEventListener('click', () => {
-      console.log('Dart button clicked');
       setGenerating(true);
       parent.postMessage({
         pluginMessage: { type: 'generate-dart' }
@@ -162,24 +185,29 @@
     
     // メッセージの受信
     onmessage = event => {
-      console.log('UI received message:', event.data);
-      
       const message = event.data.pluginMessage;
-      if (message && message.type === 'response') {
+      if (!message) return;
+
+      if (message.type === 'response') {
         output.value = message.data;
         setGenerating(false);
-        
-        if (message.data.startsWith('// Error')) {
-          showStatus('エラーが発生しました', true);
+        const warnings = message.warnings || [];
+        showWarnings(warnings);
+        if (warnings.length > 0) {
+          showStatus(`コードを生成しました（警告 ${warnings.length}件）`, true);
         } else {
           showStatus('コードを生成しました！');
         }
+      } else if (message.type === 'error') {
+        output.value = '';
+        setGenerating(false);
+        showWarnings([]);
+        showStatus(`エラーが発生しました: ${message.message}`, true, true);
       }
     };
 
     // 初期状態の設定
     copyBtn.disabled = !output.value;
-    console.log('UI Script initialization complete');
   </script>
 </body>
 </html>
